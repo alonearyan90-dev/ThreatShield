@@ -1,0 +1,13 @@
+# RansomShield AI — Prototype Requirements
+#
+# The current working prototype runs on Python 3.10+ standard library ONLY
+# (zero mandatory external dependencies required to launch `python server.py`).
+#
+# Optional packages for future production / trained LSTM upgrades:
+# fastapi>=0.115.0
+# uvicorn>=0.32.0
+# flask>=3.0.0
+# reportlab>=4.2.0
+# tensorflow>=2.17.0   # or torch>=2.4.0 for trained Bi-LSTM API sequence model
+# numpy>=1.26.0
+# scikit-learn>=1.5.0
