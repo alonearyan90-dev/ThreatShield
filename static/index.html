@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThreatShield — Intelligent Ransomware Detection</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- Ambient cybersecurity mesh background -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow glow-cyan" aria-hidden="true"></div>
+  <div class="bg-glow glow-green" aria-hidden="true"></div>
+  <div class="bg-glow glow-red" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M20 3L34 8.5V19.5C34 28 28 33.8 20 37C12 33.8 6 28 6 19.5V8.5L20 3Z" stroke="url(#shieldGrad)" stroke-width="2.4" fill="rgba(0, 212, 255, 0.08)" />
+            <path d="M14 20.5L18.2 24.7L26.5 15.8" stroke="#00f5a0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <defs>
+              <linearGradient id="shieldGrad" x1="6" y1="3" x2="34" y2="37" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#00f5a0" />
+                <stop offset="1" stop-color="#00d4ff" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">Threat<span>Shield</span></div>
+          <div class="brand-sub">Ransomware Defense</div>
+        </div>
+        <button class="icon-btn mobile-only" id="closeSidebarBtn" aria-label="Close navigation">&times;</button>
+      </div>
+
+      <button class="btn btn-primary btn-block sidebar-cta" data-nav="scan">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+        Scan File
+      </button>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-nav="dashboard">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+            <rect x="3" y="3" width="7" height="9" rx="1.5" />
+            <rect x="14" y="3" width="7" height="5" rx="1.5" />
+            <rect x="14" y="12" width="7" height="9" rx="1.5" />
+            <rect x="3" y="16" width="7" height="5" rx="1.5" />
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-item" data-nav="scan">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span>Scanner</span>
+        </button>
+
+        <button class="nav-item" data-nav="history">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15.5 14" />
+          </svg>
+          <span>Scan History</span>
+          <span class="nav-count" id="navScanCount">0</span>
+        </button>
+
+        <button class="nav-item" data-nav="architecture">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="5" cy="12" r="2.5" />
+            <circle cx="12" cy="5" r="2.5" />
+            <circle cx="12" cy="19" r="2.5" />
+            <circle cx="19" cy="12" r="2.5" />
+            <line x1="7.2" y1="10.4" x2="9.8" y2="6.6" />
+            <line x1="7.2" y1="13.6" x2="9.8" y2="17.4" />
+            <line x1="14.2" y1="6.6" x2="16.8" y2="10.4" />
+            <line x1="14.2" y1="17.4" x2="16.8" y2="13.6" />
+          </svg>
+          <span>Architecture</span>
+        </button>
+
+        <button class="nav-item" data-nav="reports">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="13" y2="17" />
+          </svg>
+          <span>Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="engine-status-card">
+          <div class="status-dot pulse-cyan"></div>
+          <div>
+            <div class="engine-title">Static Heuristic Engine</div>
+            <div class="engine-sub">Read-only · LSTM Ready</div>
+          </div>
+        </div>
+        <div class="safety-note">
+          Files are inspected in memory.<br />
+          Zero execution · Zero modification.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Overlay -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main Content Column -->
+    <div class="main-wrap">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="openSidebarBtn" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Security Dashboard</h1>
+            <div class="page-subtitle">Intelligent Ransomware Detection System</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="sim-badge" title="Static heuristic scoring active; trained LSTM weights not yet loaded">
+            <span class="badge-dot"></span>
+            STATIC ENGINE
+          </div>
+          <div class="clock-chip mono" id="liveClock">--:--:--</div>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="content">
+        <!-- ===================== VIEW 1: DASHBOARD ===================== -->
+        <section class="view active" id="view-dashboard">
+          <!-- Overall Security Status Hero -->
+          <div class="glass status-hero" id="overallStatusHero">
+            <div class="status-hero-left">
+              <div class="radar-orb" id="statusOrb">
+                <div class="orb-ring"></div>
+                <div class="orb-ring ring-2"></div>
+                <div class="orb-core" id="statusOrbIcon"></div>
+              </div>
+              <div>
+                <div class="eyebrow">OVERALL SECURITY STATUS</div>
+                <h2 class="status-heading" id="overallStatusLabel">Loading status...</h2>
+                <p class="status-desc" id="overallStatusDesc">Checking scan telemetry and alert history.</p>
+              </div>
+            </div>
+            <div class="status-hero-right">
+              <div class="avg-risk-box">
+                <span class="avg-label">Avg. Risk Score</span>
+                <span class="avg-value mono" id="avgRiskValue">0%</span>
+              </div>
+              <div class="hero-actions">
+                <button class="btn btn-primary" data-nav="scan">Scan a File</button>
+                <button class="btn btn-ghost" data-nav="reports">Reports</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="kpi-grid">
+            <article class="glass kpi-card kpi-cyan">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Scanned</span>
+                <div class="kpi-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                </div>
+              </div>
+              <div class="kpi-value mono" id="kpiTotal">0</div>
+              <div class="kpi-foot">All recorded files</div>
+              <div class="kpi-bar"><div class="kpi-bar-fill" style="width: 100%"></div></div>
+            </article>
+
+            <article class="glass kpi-card kpi-green">
+              <div class="kpi-top">
+                <span class="kpi-label">Safe Files</span>
+                <div class="kpi-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <polyline points="9 12 11 14 15 10" />
+                  </svg>
+                </div>
+              </div>
+              <div class="kpi-value mono" id="kpiSafe">0</div>
+              <div class="kpi-foot" id="kpiSafePct">0% of total</div>
+              <div class="kpi-bar"><div class="kpi-bar-fill" id="kpiSafeBar" style="width: 0%"></div></div>
+            </article>
+
+            <article class="glass kpi-card kpi-amber">
+              <div class="kpi-top">
+                <span class="kpi-label">Suspicious Files</span>
+                <div class="kpi-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                </div>
+              </div>
+              <div class="kpi-value mono" id="kpiSuspicious">0</div>
+              <div class="kpi-foot" id="kpiSuspiciousPct">0% caution</div>
+              <div class="kpi-bar"><div class="kpi-bar-fill" id="kpiSuspiciousBar" style="width: 0%"></div></div>
+            </article>
+
+            <article class="glass kpi-card kpi-red">
+              <div class="kpi-top">
+                <span class="kpi-label">Malicious Files</span>
+                <div class="kpi-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                </div>
+              </div>
+              <div class="kpi-value mono" id="kpiMalicious">0</div>
+              <div class="kpi-foot" id="kpiMaliciousPct">0% critical</div>
+              <div class="kpi-bar"><div class="kpi-bar-fill" id="kpiMaliciousBar" style="width: 0%"></div></div>
+            </article>
+          </div>
+
+          <!-- Analytics Charts Grid -->
+          <div class="charts-grid">
+            <div class="glass card chart-card span-2">
+              <div class="card-header">
+                <div>
+                  <h3>7-Day Scanning Activity</h3>
+                  <p class="card-sub">Threat classifications over time</p>
+                </div>
+                <div class="chart-legend-inline">
+                  <span><i class="dot green"></i>Safe</span>
+                  <span><i class="dot amber"></i>Suspicious</span>
+                  <span><i class="dot red"></i>Malicious</span>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="trendChart" height="240"></canvas>
+              </div>
+            </div>
+
+            <div class="glass card chart-card">
+              <div class="card-header">
+                <div>
+                  <h3>Detection Distribution</h3>
+                  <p class="card-sub">Breakdown by verdict</p>
+                </div>
+              </div>
+              <div class="donut-wrap">
+                <div id="donutChart"></div>
+                <div class="donut-legend" id="donutLegend"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Categories + Pipeline -->
+          <div class="charts-grid-equal">
+            <div class="glass card">
+              <div class="card-header">
+                <div>
+                  <h3>Threat Categories</h3>
+                  <p class="card-sub">Top classifications across scanned files</p>
+                </div>
+              </div>
+              <div class="category-bars" id="categoryBars"></div>
+            </div>
+
+            <div class="glass card lstm-mini-card">
+              <div class="card-header">
+                <div>
+                  <h3>Detection Pipeline</h3>
+                  <p class="card-sub">Modular heuristic &amp; LSTM architecture</p>
+                </div>
+                <span class="chip chip-cyan">Modular</span>
+              </div>
+              <div class="mini-pipeline">
+                <div class="mini-step"><span>01</span><div><strong>Safe Ingestion</strong><small>Read-only SHA-256 &amp; header check</small></div><em class="ok">Active</em></div>
+                <div class="mini-step"><span>02</span><div><strong>Heuristic Feature Engine</strong><small>Entropy, extensions &amp; signatures</small></div><em class="ok">Active</em></div>
+                <div class="mini-step"><span>03</span><div><strong>Bi-LSTM (128 → 64)</strong><small>API call sequence classifier</small></div><em class="plan">Ready</em></div>
+                <div class="mini-step"><span>04</span><div><strong>Alerting &amp; PDF Report</strong><small>Risk score &amp; downloadable incident report</small></div><em class="ok">Active</em></div>
+              </div>
+              <button class="btn btn-ghost btn-sm btn-block" data-nav="architecture">View Architecture →</button>
+            </div>
+          </div>
+
+          <!-- Recent Scanning Activity -->
+          <div class="glass card">
+            <div class="card-header">
+              <div>
+                <h3>Recent Activity</h3>
+                <p class="card-sub">Inspect detailed reports or export as PDF</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" data-nav="history">View All →</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Scan ID</th>
+                    <th>File Name</th>
+                    <th>Size</th>
+                    <th>Classification</th>
+                    <th>Risk Score</th>
+                    <th>Threat Category</th>
+                    <th>Scanned</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="recentScansBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 2: SCAN FILE ===================== -->
+        <section class="view" id="view-scan">
+          <div class="scan-layout">
+            <!-- Left: Clean Uploader -->
+            <div class="glass card upload-panel">
+              <div class="card-header">
+                <div>
+                  <h3>Upload File for Analysis</h3>
+                  <p class="card-sub">Pre-execution static inspection · max 15 MB</p>
+                </div>
+                <span class="chip chip-green">Safe Scan</span>
+              </div>
+
+              <!-- Drag & Drop Zone -->
+              <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drag and drop file or click to browse">
+                <input type="file" id="fileInput" hidden />
+                <div class="dropzone-visual">
+                  <div class="scan-line"></div>
+                  <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <h4>Drag &amp; drop a file here</h4>
+                <p>or select any file from your device for static scanning</p>
+                <button type="button" class="btn btn-ghost btn-sm" id="browseBtn">Browse Device</button>
+              </div>
+
+              <!-- Selected File Card -->
+              <div class="selected-file hidden" id="selectedFileCard">
+                <div class="file-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                </div>
+                <div class="file-meta">
+                  <div class="file-name" id="selectedFileName">sample.txt</div>
+                  <div class="file-details mono" id="selectedFileMeta">0 KB · Ready to scan</div>
+                </div>
+                <button type="button" class="icon-btn" id="clearFileBtn" title="Remove selected file">&times;</button>
+              </div>
+
+              <div class="scan-cta-wrap">
+                <button type="button" class="btn btn-primary btn-lg btn-block" id="scanFileBtn" disabled>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <circle cx="12" cy="11" r="2.5" />
+                  </svg>
+                  Scan File
+                </button>
+                <p class="helper-text" style="text-align:center;margin-top:12px">
+                  Files are analyzed read-only in memory via static heuristics (entropy, headers, signatures). Trained LSTM weights are not yet attached.
+                </p>
+              </div>
+            </div>
+
+            <!-- Right: Idle / Scanning Progress / Result Panel -->
+            <div class="scan-stage-col">
+              <!-- Idle State -->
+              <div class="glass card scan-idle" id="scanIdleCard">
+                <div class="idle-radar">
+                  <div class="radar-circle c1"></div>
+                  <div class="radar-circle c2"></div>
+                  <div class="radar-circle c3"></div>
+                  <div class="radar-sweep"></div>
+                  <div class="radar-center-shield">
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#00f5a0" stroke-width="1.8">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                  </div>
+                </div>
+                <h3>Ready to Scan</h3>
+                <p>Drop a file on the left and click <strong>Scan File</strong> to compute SHA-256 hash, entropy, heuristic indicators, and generate a downloadable PDF report.</p>
+                <div class="safety-pills">
+                  <span>✓ Read-Only</span>
+                  <span>✓ SHA-256 Hash</span>
+                  <span>✓ Entropy Analysis</span>
+                  <span>✓ PDF Report</span>
+                </div>
+              </div>
+
+              <!-- Animated Scanning Progress State -->
+              <div class="glass card scan-progress hidden" id="scanProgressCard">
+                <div class="progress-top">
+                  <div class="progress-ring-wrap">
+                    <svg viewBox="0 0 120 120" class="progress-ring">
+                      <circle cx="60" cy="60" r="52" class="ring-track" />
+                      <circle cx="60" cy="60" r="52" class="ring-fill" id="progressRingFill" />
+                    </svg>
+                    <div class="progress-pct mono" id="progressPctText">0%</div>
+                  </div>
+                  <div>
+                    <div class="eyebrow">SCANNING</div>
+                    <h3 id="progressFileName">Analyzing file...</h3>
+                    <p id="progressStageLabel">Initializing read-only inspection...</p>
+                  </div>
+                </div>
+
+                <div class="linear-progress"><div class="linear-progress-bar" id="linearProgressBar"></div></div>
+
+                <ul class="stage-list" id="scanStageList">
+                  <li data-stage="0"><span></span>Safe Ingestion &amp; SHA-256 Hashing</li>
+                  <li data-stage="1"><span></span>Shannon Entropy &amp; Extension Check</li>
+                  <li data-stage="2"><span></span>Signature &amp; Header Inspection</li>
+                  <li data-stage="3"><span></span>Heuristic Risk Scoring</li>
+                  <li data-stage="4"><span></span>Compiling Security Verdict &amp; Report</li>
+                </ul>
+
+                <div class="terminal-box mono" id="scanTerminal"></div>
+              </div>
+
+              <!-- Result State -->
+              <div class="glass card scan-result hidden" id="scanResultCard">
+                <div class="result-banner" id="resultBanner">
+                  <div class="result-verdict-wrap">
+                    <div class="eyebrow">DETECTION RESULT</div>
+                    <div class="result-verdict" id="resultVerdict">SAFE</div>
+                    <div class="result-category" id="resultCategory">Benign File</div>
+                    <div class="result-status-tag" id="resultStatusTag">Completed</div>
+                  </div>
+                  <div class="result-gauge" id="resultGauge"></div>
+                </div>
+
+                <div class="result-metrics-grid">
+                  <div class="metric-tile"><span>File Size</span><strong class="mono" id="resSize">—</strong></div>
+                  <div class="metric-tile"><span>Entropy</span><strong class="mono" id="resEntropy">—</strong></div>
+                  <div class="metric-tile"><span>Confidence</span><strong class="mono" id="resConfidence">—</strong></div>
+                  <div class="metric-tile"><span>Scan ID</span><strong class="mono" id="resId">—</strong></div>
+                </div>
+
+                <div class="result-section">
+                  <h4>Analysis Summary</h4>
+                  <p id="resSummary"></p>
+                </div>
+
+                <div class="result-section">
+                  <h4>API Call Pattern Profile</h4>
+                  <p class="tiny-muted">Illustrative Windows API weight mapping corresponding to the detected risk profile.</p>
+                  <div id="lstmHeatmap"></div>
+                </div>
+
+                <div class="result-two-col">
+                  <div class="result-section">
+                    <h4>Key Indicators</h4>
+                    <ul class="indicator-list" id="resIndicators"></ul>
+                  </div>
+                  <div class="result-section">
+                    <h4>Risk Breakdown</h4>
+                    <div id="resFeatureBars"></div>
+                  </div>
+                </div>
+
+                <div class="result-action-callout" id="resActionBox">
+                  <strong>Recommended Action</strong>
+                  <p id="resActionText"></p>
+                </div>
+
+                <div class="result-buttons">
+                  <button type="button" class="btn btn-primary" id="resViewReportBtn">View Full Report</button>
+                  <a class="btn btn-secondary" id="resDownloadPdfBtn" href="#" target="_blank">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    Download PDF
+                  </a>
+                  <button type="button" class="btn btn-ghost" id="resScanAnotherBtn">New Scan</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 3: SCAN HISTORY ===================== -->
+        <section class="view" id="view-history">
+          <div class="glass card">
+            <div class="history-toolbar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="text" id="historySearch" placeholder="Search filename, scan ID, or category..." />
+              </div>
+
+              <div class="filter-pills" id="historyFilters">
+                <button class="filter-pill active" data-filter="all">All</button>
+                <button class="filter-pill safe" data-filter="Safe">Safe</button>
+                <button class="filter-pill suspicious" data-filter="Suspicious">Suspicious</button>
+                <button class="filter-pill malicious" data-filter="Highly Malicious">Highly Malicious</button>
+              </div>
+
+              <div class="toolbar-actions">
+                <button class="btn btn-ghost btn-sm" id="exportCsvBtn">Export CSV</button>
+                <button class="btn btn-ghost btn-sm" id="resetDemoBtn">Reset Records</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Scan ID</th>
+                    <th>File Name</th>
+                    <th>Size</th>
+                    <th>Classification</th>
+                    <th>Risk Score</th>
+                    <th>Threat Category</th>
+                    <th>Date &amp; Time</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 4: ARCHITECTURE ===================== -->
+        <section class="view" id="view-architecture">
+          <div class="glass card">
+            <div class="card-header">
+              <div>
+                <h3>System &amp; LSTM Architecture</h3>
+                <p class="card-sub">Modular pipeline combining active static heuristics with a Bi-LSTM adapter</p>
+              </div>
+              <span class="chip chip-cyan">Bi-LSTM Ready</span>
+            </div>
+
+            <div class="arch-flow" id="archLayers"></div>
+
+            <div class="dataset-strip">
+              <div class="dataset-label">Target Ransomware Families:</div>
+              <div class="dataset-chips" id="datasetFamilies"></div>
+            </div>
+          </div>
+
+          <div class="charts-grid-equal">
+            <div class="glass card">
+              <div class="card-header">
+                <div>
+                  <h3>Modular Detector Interface</h3>
+                  <p class="card-sub">Clean adapter pattern in <code>app/model_adapter.py</code></p>
+                </div>
+              </div>
+              <div class="code-compare">
+                <div class="adapter-box active">
+                  <div class="adapter-head"><strong>HeuristicStaticDetector</strong><span class="chip chip-green">Active</span></div>
+                  <p>Performs safe in-memory entropy, header, extension, and signature analysis for instant pre-execution triage.</p>
+                </div>
+                <div class="adapter-arrow">⇅ Implements <code>BaseDetector</code></div>
+                <div class="adapter-box planned">
+                  <div class="adapter-head"><strong>TrainedLSTMDetector</strong><span class="chip chip-cyan">Model Ready</span></div>
+                  <p>Accepts trained <code>.keras</code> / <code>.pt</code> Bi-LSTM weights and API call tokenizer without altering REST APIs or UI.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass card">
+              <div class="card-header">
+                <div>
+                  <h3>Engine Scope &amp; Safety</h3>
+                  <p class="card-sub">Current operational notes</p>
+                </div>
+              </div>
+              <ul class="clean-list" id="limitationsList"></ul>
+            </div>
+          </div>
+
+          <div class="glass card">
+            <div class="card-header">
+              <div>
+                <h3>Roadmap</h3>
+                <p class="card-sub">Planned enhancements</p>
+              </div>
+            </div>
+            <div class="roadmap-grid" id="futureScopeGrid"></div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 5: REPORTS ===================== -->
+        <section class="view" id="view-reports">
+          <div class="glass card">
+            <div class="card-header">
+              <div>
+                <h3>Security Reports</h3>
+                <p class="card-sub">Formatted PDF incident reports generated directly from scan records</p>
+              </div>
+              <span class="chip chip-green" id="reportsCountChip">0 Reports</span>
+            </div>
+            <div class="reports-grid" id="reportsGrid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================== CRITICAL MALICIOUS WARNING MODAL ===================== -->
+  <div class="modal-backdrop hidden" id="maliciousModal" role="alertdialog" aria-modal="true" aria-labelledby="malModalTitle">
+    <div class="modal-card modal-critical">
+      <div class="modal-alert-glow"></div>
+      <div class="modal-icon-ring critical">
+        <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+      </div>
+      <div class="modal-tag">CRITICAL SECURITY ALERT</div>
+      <h2 id="malModalTitle">⚠️ HIGHLY MALICIOUS FILE DETECTED!</h2>
+      <p class="modal-lead">
+        This file may contain ransomware or malicious behaviour. Opening or executing this file could put your system at risk.
+      </p>
+      <div class="modal-file-summary">
+        <div><span>File:</span><strong id="malModalFile">—</strong></div>
+        <div><span>Risk Score:</span><strong class="text-red mono" id="malModalRisk">0%</strong></div>
+        <div><span>Category:</span><strong id="malModalCat">—</strong></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger" id="malViewReportBtn">View Security Report</button>
+        <button type="button" class="btn btn-ghost" id="malCancelBtn">Cancel / Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SUSPICIOUS CAUTION MODAL ===================== -->
+  <div class="modal-backdrop hidden" id="suspiciousModal" role="alertdialog" aria-modal="true" aria-labelledby="suspModalTitle">
+    <div class="modal-card modal-warning">
+      <div class="modal-icon-ring warning">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+      </div>
+      <div class="modal-tag warn">CAUTION ADVISED</div>
+      <h2 id="suspModalTitle">Suspicious File Detected</h2>
+      <p class="modal-lead">
+        This file shows heuristic indicators that require manual review before opening or trusting its contents.
+      </p>
+      <div class="modal-file-summary">
+        <div><span>File:</span><strong id="suspModalFile">—</strong></div>
+        <div><span>Risk Score:</span><strong class="text-amber mono" id="suspModalRisk">0%</strong></div>
+        <div><span>Category:</span><strong id="suspModalCat">—</strong></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-amber" id="suspViewReportBtn">View Security Report</button>
+        <button type="button" class="btn btn-ghost" id="suspCloseBtn">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== DETAILED SECURITY REPORT MODAL ===================== -->
+  <div class="modal-backdrop hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal-card modal-report">
+      <div class="report-modal-head">
+        <div>
+          <div class="eyebrow">SECURITY REPORT</div>
+          <h2 id="reportModalTitle">ThreatShield Analysis Report</h2>
+        </div>
+        <button type="button" class="icon-btn" id="closeReportModalBtn" aria-label="Close report">&times;</button>
+      </div>
+      <div class="report-modal-body" id="reportModalBody"></div>
+      <div class="report-modal-foot">
+        <span class="tiny-muted">Static heuristic engine · LSTM weights pending</span>
+        <div class="modal-foot-btns">
+          <a class="btn btn-primary" id="reportModalPdfBtn" href="#" target="_blank">Download PDF</a>
+          <button type="button" class="btn btn-ghost" id="reportModalCloseBtn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
