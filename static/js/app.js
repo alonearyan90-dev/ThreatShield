@@ -277,7 +277,12 @@
     $("scanTerminal").innerHTML = "";
     setProgressUI(4, 0, "Opening file read-only in memory...");
 
-    const apiPromise = RansomAPI.scanFile(state.selectedFile, "auto");
+    // Catch immediately so browser never logs an unhandled rejection during the progress animation
+    let apiError = null;
+    const apiPromise = RansomAPI.scanFile(state.selectedFile, "auto").catch((err) => {
+      apiError = err;
+      return null;
+    });
 
     const steps = [
       { pct: 20, stage: 0, label: "Computing SHA-256 digest safely...", log: "[INGEST] Read-only stream opened · zero execution" },
@@ -295,6 +300,9 @@
       }
 
       const response = await apiPromise;
+      if (apiError || !response) {
+        throw apiError || new Error("Scan response was empty.");
+      }
       setProgressUI(100, 5, "Scan complete.");
       appendTerminalLine(`[DONE]   ${response.scan.classification} (${response.scan.risk_score}% risk)`, "#00f5a0");
       await sleep(240);
