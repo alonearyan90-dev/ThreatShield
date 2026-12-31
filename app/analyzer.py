@@ -1,8 +1,4 @@
-"""Safe static file metadata & byte-distribution analyzer.
 
-IMPORTANT: Uploaded bytes are analyzed strictly in memory.
-Files are NEVER saved as executables, modified, encrypted, deleted, or executed.
-"""
 
 import hashlib
 import math
@@ -56,7 +52,12 @@ def shannon_entropy(data: bytes) -> float:
     return round(entropy, 2)
 
 
-def extract_static_features(file_name: str, data: bytes) -> Dict[str, Any]:
+def extract_static_features(
+    file_name: str,
+    data: bytes,
+    reported_size: int | None = None,
+    sha256_override: str | None = None,
+) -> Dict[str, Any]:
     """Extract purely static, safe indicators from file bytes in memory."""
     safe_name = sanitize_filename(file_name)
     lower_name = safe_name.lower()
@@ -64,7 +65,12 @@ def extract_static_features(file_name: str, data: bytes) -> Dict[str, Any]:
     if not ext:
         ext = "none"
 
-    sha256_hash = hashlib.sha256(data).hexdigest()
+    if sha256_override and re.fullmatch(r"[0-9a-fA-F]{64}", sha256_override.strip()):
+        sha256_hash = sha256_override.strip().lower()
+    else:
+        sha256_hash = hashlib.sha256(data).hexdigest()
+
+    effective_size = int(reported_size) if (reported_size is not None and int(reported_size) >= 0) else len(data)
     entropy = shannon_entropy(data)
 
     # Safe text scan on first 256 KB only (never executes anything)
@@ -101,7 +107,7 @@ def extract_static_features(file_name: str, data: bytes) -> Dict[str, Any]:
 
     return {
         "file_name": safe_name,
-        "file_size": len(data),
+        "file_size": effective_size,
         "file_type": ext,
         "sha256": sha256_hash,
         "entropy": entropy,
