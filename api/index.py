@@ -35,3 +35,6 @@ class handler(RansomShieldHandler):
     def do_DELETE(self) -> None:
         _ensure_db()
         super().do_DELETE()
+
+    def do_OPTIONS(self) -> None:
+        super().do_OPTIONS()
