@@ -110,12 +110,23 @@ class RansomShieldHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args) -> None:
         print(f"[ThreatShield] {self.address_string()} - {fmt % args}")
 
+    def _send_cors_headers(self) -> None:
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+
+    def do_OPTIONS(self) -> None:
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self._send_cors_headers()
+        self.end_headers()
+
     def _send_json(self, payload: dict, status: int = HTTPStatus.OK) -> None:
         raw = json.dumps(payload).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Cache-Control", "no-store")
+        self._send_cors_headers()
         self.end_headers()
         self.wfile.write(raw)
 
@@ -130,6 +141,7 @@ class RansomShieldHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        self._send_cors_headers()
         if filename:
             safe_dl = sanitize_filename(filename)
             self.send_header("Content-Disposition", f'attachment; filename="{safe_dl}"')
@@ -259,7 +271,8 @@ class RansomShieldHandler(BaseHTTPRequestHandler):
 
         if path == "/api/scan":
             try:
-                content_length = int(self.headers.get("Content-Length", "0"))
+                raw_cl = self.headers.get("Content-Length") or self.headers.get("content-length") or "0"
+                content_length = int(raw_cl)
             except ValueError:
                 self._send_json({"error": "Invalid Content-Length header."}, status=HTTPStatus.BAD_REQUEST)
                 return
@@ -269,19 +282,21 @@ class RansomShieldHandler(BaseHTTPRequestHandler):
                 return
             if content_length > MAX_UPLOAD_BYTES + 1024 * 64:
                 self._send_json(
-                    {"error": f"File exceeds prototype upload limit ({MAX_UPLOAD_BYTES // (1024 * 1024)} MB)."},
+                    {"error": f"File exceeds upload limit ({MAX_UPLOAD_BYTES // (1024 * 1024)} MB)."},
                     status=HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
                 )
                 return
 
-            body = self.rfile.read(content_length)
-            content_type = self.headers.get("Content-Type", "")
-
-            demo_mode = "auto"
-            file_name = ""
-            file_bytes = b""
-
             try:
+                body = self.rfile.read(content_length)
+                content_type = (self.headers.get("Content-Type") or self.headers.get("content-type") or "")
+
+                demo_mode = "auto"
+                file_name = ""
+                file_bytes = b""
+                reported_size = None
+                sha256_override = None
+
                 if "multipart/form-data" in content_type.lower():
                     fields, uploaded = _parse_multipart_form(content_type, body)
                     demo_mode = fields.get("demo_mode", "auto")
@@ -300,31 +315,42 @@ class RansomShieldHandler(BaseHTTPRequestHandler):
                         file_name, file_bytes = get_demo_sample(payload["sample_kind"])
                     else:
                         file_name = payload.get("file_name", "sample.txt")
-                        if "content_base64" in payload:
+                        if payload.get("file_size") is not None:
+                            reported_size = int(payload["file_size"])
+                        if payload.get("sha256"):
+                            sha256_override = str(payload["sha256"])
+                        if "sample_base64" in payload and payload["sample_base64"]:
+                            file_bytes = base64.b64decode(payload["sample_base64"])
+                        elif "content_base64" in payload and payload["content_base64"]:
                             file_bytes = base64.b64decode(payload["content_base64"])
                         else:
                             file_bytes = str(payload.get("content", "")).encode("utf-8")
                 else:
                     self._send_json({"error": "Unsupported Content-Type."}, status=HTTPStatus.UNSUPPORTED_MEDIA_TYPE)
                     return
-            except Exception as exc:
-                self._send_json({"error": f"Failed to parse upload safely: {exc}"}, status=HTTPStatus.BAD_REQUEST)
-                return
 
-            if len(file_bytes) > MAX_UPLOAD_BYTES:
-                self._send_json(
-                    {"error": f"File exceeds prototype upload limit ({MAX_UPLOAD_BYTES // (1024 * 1024)} MB)."},
-                    status=HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                if len(file_bytes) > MAX_UPLOAD_BYTES:
+                    self._send_json(
+                        {"error": f"File exceeds upload limit ({MAX_UPLOAD_BYTES // (1024 * 1024)} MB)."},
+                        status=HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                    )
+                    return
+
+                # Safe static in-memory inspection (NEVER executed, NEVER written as executable)
+                features = extract_static_features(
+                    file_name,
+                    file_bytes,
+                    reported_size=reported_size,
+                    sha256_override=sha256_override,
                 )
-                return
+                detector = get_detector()
+                result = detector.predict(features, demo_mode=demo_mode)
+                saved = save_scan(result)
 
-            # Safe static in-memory inspection (NEVER executed, NEVER written as executable)
-            features = extract_static_features(file_name, file_bytes)
-            detector = get_detector()
-            result = detector.predict(features, demo_mode=demo_mode)
-            saved = save_scan(result)
-
-            self._send_json({"scan": saved, "dashboard": get_dashboard_stats()}, status=HTTPStatus.CREATED)
+                self._send_json({"scan": saved, "dashboard": get_dashboard_stats()}, status=HTTPStatus.CREATED)
+            except Exception as exc:
+                print(f"[ThreatShield ERROR] /api/scan failed: {exc}")
+                self._send_json({"error": f"Scan processing failed: {exc}"}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
             return
 
         self._send_json({"error": "API endpoint not found."}, status=HTTPStatus.NOT_FOUND)
